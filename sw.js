@@ -1,8 +1,10 @@
-const CACHE = 'mobrun-v34';
+const CACHE = 'mobrun-v36';
 const PRECACHE = [
   './',
   './index.html',
   './game3d.js',
+  './display.js',
+  './rush.webp',
   './icons.js',
   './fonts/LilitaOne.woff2',
   './fonts/Nunito.woff2',

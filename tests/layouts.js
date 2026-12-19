@@ -16,8 +16,9 @@ const { chromium } = require('playwright');
     await p.waitForFunction(() => document.getElementById('overOverlay').style.display === 'flex');
     await p.waitForTimeout(1100);
     await p.screenshot({ path: `L_${tag}_over.png` });
-    const vis = await p.evaluate(() => ['againBtn', 'reviveBtn'].map(id => { const r = document.getElementById(id).getBoundingClientRect(); return id + ':' + (r.bottom <= innerHeight && r.top >= 0 ? 'in' : 'OUT(' + Math.round(r.top) + ')'); }).join(' '));
-    console.log(tag, vis);
+    const vis = await p.evaluate(() => ['againBtn', 'reviveBtn'].map(id => { const r = document.getElementById(id).getBoundingClientRect(); return id + ':' + (r.width > 0 && r.height > 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.top >= 0 ? 'in' : 'OUT(' + Math.round(r.top) + ')'); }).join(' '));
+    if (vis.includes('OUT')) throw new Error(tag + ' ' + vis);
+    console.log('ok:', tag, vis);
     await ctx.close();
   }
   await b.close();

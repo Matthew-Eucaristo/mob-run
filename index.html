@@ -17,6 +17,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="modulepreload" href="game3d.js">
+<link rel="preload" as="image" href="rush.webp">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preload" href="fonts/LilitaOne.woff2" as="font" type="font/woff2" crossorigin>
@@ -47,7 +49,8 @@
   .coin { display:inline-block; width:.95em; height:.95em; border-radius:50%; vertical-align:-0.13em; flex:none;
     background:radial-gradient(circle at 38% 34%, #fff2a8 0 18%, #ffd23d 19% 55%, #f0a812 56%);
     box-shadow:0 0 0 2px var(--ink), inset 0 0 0 2px rgba(255,255,255,.35); margin:0 .12em 0 .05em; }
-  .confetti { position:fixed; inset:0; z-index:30; pointer-events:none; overflow:hidden; }
+  .confetti { position:fixed; inset:0; z-index:11; pointer-events:none; overflow:hidden;
+    mask-image:linear-gradient(90deg,black 8%,transparent 25%,transparent 75%,black 92%); }
   .confetti i { position:absolute; top:-20px; border-radius:2px; animation:confettiFall linear forwards; }
   @keyframes confettiFall { to { transform:translate(var(--dx), 110vh) rotate(var(--rot)); } }
   .flycoin { position:fixed; left:0; top:0; z-index:8; pointer-events:none; width:15px; height:15px; margin:-7px 0 0 -7px; opacity:0; will-change:transform; }
@@ -136,7 +139,6 @@
   #formTrack { width:92px; height:8px; margin-top:4px; background:var(--ink); border-radius:4px; position:relative; }
   #formFill { position:absolute; top:-2px; width:12px; height:12px; border-radius:50%; background:var(--yellow);
     border:2px solid var(--ink); transition:left .08s linear; }
-  #formBtns { display:none !important; }
   #pauseBtn { position:fixed; z-index:7; top:calc(102px + env(safe-area-inset-top)); right:12px; width:40px; height:40px;
     border-radius:12px; border:3px solid var(--ink); background:var(--cream); color:var(--ink); box-shadow:0 3px 0 var(--ink);
     display:none; font-size:16px; line-height:0; }
@@ -182,7 +184,8 @@
     border:2px solid var(--ink); color:#fff; font-size:14px; line-height:20px; padding:0 5px; display:none; text-shadow:none;
     animation:throb 1s ease-in-out infinite; }
   .badge.on { display:block; }
-  #shareBtn.brag { --c:var(--yellow); --cd:var(--yellow-d); animation:throb 0.9s ease-in-out infinite; }
+  #shareBtn.brag { --c:var(--yellow); --cd:var(--yellow-d); }
+  #shareBtn.brag svg { animation:throb 0.9s ease-in-out infinite; }
 
   /* ---------- overlays ---------- */
   .overlay { position:fixed; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center; justify-content:safe center;
@@ -192,16 +195,6 @@
     box-shadow:0 5px 0 var(--ink); padding:10px 12px 12px; margin-top:12px; text-align:left; }
   .panel h3 { font-family:var(--disp); font-weight:400; font-size:15px; letter-spacing:1px; color:var(--muted); margin:0 2px 6px; }
 
-  /* logo */
-  .logo { font-family:var(--disp); line-height:.86; transform:rotate(-4deg); margin-bottom:4px; animation:slam .7s cubic-bezier(.2,1.4,.4,1) both; }
-  .logo span { display:block; font-size:clamp(68px, 21vw, 116px); color:var(--yellow);
-    text-shadow:4px 0 0 var(--ink), -4px 0 0 var(--ink), 0 4px 0 var(--ink), 0 -4px 0 var(--ink), 3px 3px 0 var(--ink),
-      -3px 3px 0 var(--ink), 3px -3px 0 var(--ink), -3px -3px 0 var(--ink), 0 10px 0 var(--ink); }
-  .logo span + span { color:#fff; margin-left:.5em; }
-  .ribbon { display:inline-block; margin-top:14px; padding:4px 16px 5px; background:var(--red); color:#fff; border:3px solid var(--ink);
-    box-shadow:0 3px 0 var(--ink); font-family:var(--disp); font-size:15px; letter-spacing:1px; transform:rotate(-2deg);
-    text-shadow:0 2px 0 rgba(0,0,0,.3); }
-  #menuTop { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
   .chip { display:inline-flex; align-items:center; gap:5px; padding:4px 11px 4px 8px; border-radius:999px; background:var(--ink2);
     border:2px solid rgba(255,255,255,.18); font-size:13px; color:#fff; }
   .chip .ic { color:var(--yellow); font-size:15px; }
@@ -215,10 +208,10 @@
   #rankLine .pips u { width:18px; height:8px; border-radius:4px; background:var(--ink); border:1.5px solid rgba(255,255,255,.25); }
   #rankLine .pips u.f { background:var(--yellow); border-color:var(--ink); }
   #rankLine .nx { color:#a796bd; }
-  .dailyBtn { display:none !important; margin-top:12px; animation:wiggle 2.4s ease-in-out infinite; }
+  .dailyBtn { display:none !important; }
   .dailyBtn.on { display:inline-flex !important; }
   .dailyBtn .ic { font-size:26px; }
-  #playBtn { margin-top:16px; }
+
   .overlay .keys { margin-top:14px; font-size:11px; color:#8f80a8; }
 
   /* missions */
@@ -333,7 +326,10 @@
   .skinCard.on { background:#fff; outline:3px solid var(--yellow); outline-offset:-7px; }
   .skinCard.on > span { background:var(--ink2); color:var(--mint); }
   .skinCard.broke > span { background:#c9bcd6; color:#5c4f6e; }
-  #shopClose { margin:18px 0 6px; }
+  #shopOverlay { overflow:hidden; padding-inline:0; padding-bottom:calc(14px + env(safe-area-inset-bottom)); }
+  #shopItems { overflow-y:auto; overscroll-behavior:contain; width:100%; padding-bottom:10px; margin-top:6px; }
+  #shopItems > div { margin-inline:auto; }
+  #shopClose { margin-top:12px; flex:none; width:min(320px, 88vw); }
 
   #pauseOverlay { z-index:11; }
   #settingsOverlay { z-index:13; background:radial-gradient(ellipse at 50% 0%, #3a2d62, #1b1430 70%); }
@@ -373,7 +369,7 @@
   body.loading #playBtn { pointer-events:none; filter:grayscale(.6) brightness(.9); color:transparent; text-shadow:none; }
   body.loading #playBtn::after { content:'LOADING'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
     color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.35); font-size:22px; animation:pulse 1s ease-in-out infinite; }
-  body.loading #menuTop, body.loading #rankLine, body.loading .btnRow, body.loading .keys { visibility:hidden; }
+  body.loading #menuTop, body.loading .modeSwitch, body.loading #rankLine, body.loading .btnRow, body.loading .keys { visibility:hidden; }
   @keyframes numPop { 0% { transform:scale(1); } 40% { transform:scale(1.2); } 100% { transform:scale(1); } }
   @keyframes throb { 0%,100% { transform:scale(1); } 50% { transform:scale(1.1); } }
   @keyframes cardIn { from { opacity:0; transform:translateY(16px) scale(.94); } to { opacity:1; transform:none; } }
@@ -399,21 +395,16 @@
   }
   @media (max-height: 760px) {
     #startOverlay, #overOverlay, #skillOverlay { justify-content:flex-start; padding-top:calc(16px + env(safe-area-inset-top)); }
-    .logo span { font-size:clamp(56px, 17vw, 96px); }
     #overDist { font-size:52px; }
   }
   /* small phones (iPhone SE class): everything that matters fits above the fold */
   @media (max-height: 620px) and (orientation: portrait) {
-    .logo span { font-size:clamp(44px, 14vw, 64px); }
-    .ribbon { font-size:12px; padding:4px 12px; margin-top:4px; }
     #overDist { font-size:42px; }
     .overlay .keys, .hist, .histCap { display:none; }
     .missions { padding:8px 10px; }
     .ms { padding:4px 0; }
     .btn.big { padding-top:10px; padding-bottom:10px; }
-    #playBtn { margin-top:8px; }
-    /* the buttons come first; missions scroll underneath */
-    #menuMissions, #overOverlay .missions { order:9; margin-top:12px; }
+
   }
   /* big screens: the HUD reads at arm's length, not phone distance */
   @media (min-width: 1100px) and (min-height: 700px) {
@@ -421,10 +412,8 @@
   }
   @media (orientation: landscape) and (max-height: 480px) {
     #hudForm { display:none; }
-    .overlay .missions, #quickBuy.on, .ribbon, .overlay .keys, .hist, .histCap, #tut { display:none; }
+    #overOverlay .missions, #quickBuy.on, .overlay .keys, .hist, .histCap, #tut { display:none; }
     #zoneBanner { top:30%; } #zoneBanner small { display:none; }
-    .logo span { font-size:58px; display:inline; }
-    .logo span + span { margin-left:.2em; }
     #overOverlay h1 { font-size:40px; }
     #overDist { font-size:40px; }
     #skillOverlay .head { font-size:36px; }
@@ -434,6 +423,238 @@
     .skillCard i { width:38px; height:38px; font-size:21px; }
     .skillCard span { font-size:12px; }
     .btn.big { min-height:54px; font-size:24px; }
+  }
+  #startOverlay {
+    --inset:clamp(18px,3.4vw,72px);
+    padding:0; justify-content:center; align-items:flex-start; overflow:hidden;
+    background:linear-gradient(90deg,rgba(4,12,49,.5),transparent 60%),url(rush.webp) 58% center/cover;
+  }
+  #menuTop { display:flex; align-items:center; gap:12px; position:absolute; top:calc(24px + env(safe-area-inset-top));
+    left:var(--inset); right:var(--inset); z-index:2; }
+  #menuTop .chip, #menuTop .btn, .dailyBtn {
+    background:linear-gradient(180deg,#243f80ed,#13214fec); box-shadow:inset 0 2px #ffffff26,0 3px 0 #070f2d;
+    border:2px solid #708de4; color:#fff; font:400 20px var(--disp); height:45px; min-height:0;
+    border-radius:15px; padding:0 15px; gap:9px; text-shadow:0 2px #0c153a; text-transform:uppercase;
+  }
+  #menuTop .ic { font-size:22px; }
+  #menuTop .squadChip { order:-1; margin-right:auto; padding-left:4px; }
+  #menuTop .squadChip img { width:40px; height:40px; }
+  #menuTop .btn { width:46px; padding:0; }
+  .coin { background:linear-gradient(140deg,#fff588,#ffb715 70%); box-shadow:0 1px #b56208,inset 0 0 0 2px #ffe771; position:relative; }
+  #hudForm[hidden],#surgeBtn[hidden] { display:none; }
+  .coin.flycoin { position:fixed; margin:-7px 0 0 -7px; }
+  .coin::before { content:''; position:absolute; inset:15%; background:#ef8e06; clip-path:polygon(50% 0,65% 34%,100% 38%,74% 62%,81% 100%,50% 80%,19% 100%,26% 62%,0 38%,35% 34%); }
+  #launch { width:min(35vw,52vh,485px); margin-left:8vw; display:flex; flex-direction:column; margin-top:5vh; align-items:stretch; }
+  .logo { line-height:.78; font-family:var(--disp); font-weight:400; margin:0 auto min(6vh,58px);
+    transform:skew(-10deg) rotate(-6deg); font-size:min(15.2vw,21vh,206px);
+    filter:drop-shadow(0 .028em 0 #071334) drop-shadow(0 .045em .02em #050d2f66); }
+  .logo span { display:block; position:relative; z-index:1; letter-spacing:-.045em; padding:0 .12em .05em;
+    background:linear-gradient(#fff 32%,#e5faff 56%,#80dbff 100%); background-clip:text; color:transparent; }
+  .logo span::before { content:attr(data-word); position:absolute; inset:0; padding:inherit; z-index:-1;
+    -webkit-text-stroke:.115em #071334; paint-order:stroke fill; color:transparent; transform:translateZ(-1px); }
+  .logo span::after { content:attr(data-word); position:absolute; inset:0; padding:inherit;
+    background:inherit; background-clip:text; filter:drop-shadow(0 .04em 0 #398bec); }
+  .logo span+span { margin:-.038em -.20em 0 .25em; background-image:linear-gradient(#fff59a 2%,#ffdc38 46%,#ff9509 97%); }
+  .logo span+span::after { filter:drop-shadow(0 .04em 0 #ef5812); }
+  .logo::before, .logo::after { position:absolute; content:''; background:linear-gradient(#fff,#95efff); width:.4em; top:.29em; height:.35em;
+    left:-.32em; clip-path:polygon(0 0,100% 0,100% 34%,14% 34%,28% 59%,99% 59%,99% 88%,40% 88%); }
+  .logo::after { top:1.08em; left:-.05em; background:linear-gradient(#fff795,#ffad1a); width:.44em; }
+  .modeSwitch { display:flex; gap:4px; padding:4px; border-radius:20px; background:#091635ed; border:2px solid #5f7fea; box-shadow:0 3px #071334; }
+  .modeSwitch button { display:flex; gap:8px; align-items:center; justify-content:center; border:none; border-radius:14px; flex:1;
+    font:400 clamp(15px,1.5vw,22px) var(--disp); color:#bccef8; height:clamp(39px,5.7vh,56px); background:transparent; }
+  .modeSwitch .ic { font-size:1.2em; }
+  .modeSwitch button[aria-pressed=true] { color:white; text-shadow:0 2px #114789; background:linear-gradient(#38beff,#2368ea); box-shadow:inset 0 2px #a3f5ff,inset 0 -3px #0c42ad; }
+  #rushBtn[aria-pressed=true] { background:linear-gradient(#ff7259,#ea2b58); box-shadow:inset 0 2px #ffcab1,inset 0 -3px #aa1856; text-shadow:0 2px #ac1644; }
+  #modeInfo { display:flex; align-items:center; justify-content:center; gap:7px; color:#fff; min-height:clamp(36px,5.8vh,54px);
+    font:900 clamp(12px,1.13vw,16px) var(--text); text-shadow:0 2px 4px #071334; }
+  .stars { display:inline-flex; color:#7082af; gap:2px; }
+  .stars .lit { color:#ffce29; filter:drop-shadow(0 1px #ff7800); }
+  .btn { border-color:#081439; box-shadow:inset 0 2px #ffffff75,inset 0 -5px 0 var(--cd, var(--green-d)),0 4px #081439;
+    background-image:linear-gradient(#ffffff24,transparent); }
+  #playBtn { font-size:clamp(32px,5.6vh,54px); min-height:clamp(68px,10vh,96px); color:#402009; text-shadow:0 2px #fff790;
+    padding:4px 0 10px; border-radius:21px; background:linear-gradient(173deg,#ffe967 15%,#ffce22 53%,#ffac08 54%,#ffbd0e);
+    box-shadow:0 5px #081439,inset 0 -7px #e97507,inset 0 3px #fffab3; gap:.38em; }
+  #playBtn::before { content:''; width:.64em; height:.75em; background:currentColor; clip-path:polygon(0 0,100% 50%,0 100%); }
+  .classic #menuTop, .classic #launch > :not(.logo, #modeInfo, #playBtn) { display:none; }
+  .classic #modeInfo { padding:10px 12px; margin-bottom:10px; background:#081439dd; border-radius:14px; }
+  .classic #playBtn { font-size:clamp(22px,4vh,32px); }
+  #launch .btnRow { flex-wrap:nowrap; gap:12px; margin-top:clamp(12px,2vh,21px); }
+  #launch .btnRow .btn { flex:1; font-size:clamp(16px,1.55vw,24px); min-height:clamp(48px,7vh,64px); padding:4px 0 9px; }
+  #launch .btnRow .ic { font-size:1.1em; }
+  #shopBtn { --c:#1485fc; --cd:#0843b9; }
+  #missionsBtn { --c:#8455ec; --cd:#4e26b0; }
+  #launch .keys { color:#e6efff; font-size:clamp(12px,1vw,15px); margin-top:clamp(16px,2.7vh,32px); text-shadow:0 2px 3px #071334; }
+  .keys kbd { font:900 .9em var(--text); padding:1px 5px; border:1px solid #c1d7ff91; border-radius:5px; background:#112554b0; }
+  #missionClose { margin-top:24px; }
+  #rankLine { font-size:16px; }
+  #rankLine .rk { font-size:23px; }
+  #rankLine .nx { color:#dce9ff; }
+  #rankLine .pips u { height:11px; width:22px; }
+  #dailyBtn { background:linear-gradient(180deg,#314172,#141f41); --cd:#0a1434; }
+  .dailyBtn { position:absolute; bottom:calc(32px + env(safe-area-inset-bottom)); right:var(--inset);
+    padding:12px 16px; height:auto; border-color:#ffc43c; color:#ffe379; text-shadow:0 2px #061239; transform:rotate(-2deg); }
+  .dailyBtn .ic { font-size:1.75em; color:#ffcc3c; animation:wiggle 3s ease-in-out infinite; }
+  .dailyBtn small { color:#fff; font-size:12px; }
+  .btn:hover:not(:disabled), .modeSwitch button:hover { filter:brightness(1.12); }
+  .btn:focus-visible, button:focus-visible { outline:3px solid white; outline-offset:3px; }
+  .unlock { color:#ffd745; margin:4px auto 8px; font-weight:1000; }
+  #overOverlay.finished h1 { color:var(--yellow); }
+  #overOverlay .stars { font-size:35px; margin:5px 0 0; }
+  #overOverlay .btnRow { flex-wrap:nowrap; }
+  #overOverlay .btnRow button { min-width:0; }
+  #overOverlay .earn { font-size:19px; }
+  #overOverlay .earn small { max-width:58vw; }
+  .overlay:not(#startOverlay) { background:radial-gradient(ellipse at 50% 25%,#263887ef,#080d2bf5 85%); }
+  #shopOverlay,#settingsOverlay,#missionOverlay { z-index:14; }
+  #shopOverlay .head,#settingsOverlay .head { color:#f9fbff; }
+  #shopOverlay .shopHead { color:#a9e5ff; }
+  #skillOverlay .skillCard, .panel { border-color:#0d1b48; }
+  #skillOverlay .skillCard { background:linear-gradient(180deg,#fff,#d5e6ff); }
+  @media (max-aspect-ratio: 6/5) and (orientation:landscape) {
+    #launch { margin-left:5vw; width:41vw; }
+  }
+  @media (orientation:portrait) {
+    #startOverlay { justify-content:flex-end; align-items:center;
+      background:linear-gradient(0deg,#061332 2%,#0a1e52ed 22%,#0c1a4255 49%,transparent 65%),url(rush.webp) 87% 0/auto 78% no-repeat,#09153e; }
+    #launch { margin:0 0 calc(4.5vh + env(safe-area-inset-bottom)); width:min(88vw,460px); }
+    .logo { position:absolute; top:calc(12vh + env(safe-area-inset-top)); left:6vw; font-size:min(13vw,9vh); }
+    #modeInfo { font-size:clamp(11px,3.2vw,16px); }
+    #menuTop { top:calc(14px + env(safe-area-inset-top)); gap:6px; left:3vw; right:3vw; }
+    #menuTop .chip, #menuTop .btn { font-size:clamp(12px,3.6vw,17px); height:38px; padding:0 8px; gap:5px; border-radius:12px; }
+    #menuTop .ic { font-size:18px; }
+    #menuTop .squadChip { padding-left:0; overflow:hidden; white-space:nowrap; }
+    #menuTop .squadChip img { flex:none; }
+    #menuTop .chip { white-space:nowrap; }
+    #menuTop .squadChip img { width:31px; height:31px; }
+    #menuTop .btn { width:39px; }
+    .dailyBtn { position:relative; bottom:auto; right:auto; margin:0 0 15px auto; padding:6px 9px; font-size:14px; }
+    #launch .keys { display:block; margin-top:15px; font-size:12px; }
+    #launch .btnRow .btn { font-size:18px; }
+    #playBtn { min-height:clamp(58px,8.4vh,82px); }
+    #launch .btnRow .btn { min-height:clamp(46px,6.5vh,62px); }
+  }
+  @media (max-height:620px) and (orientation:landscape) {
+    #menuTop { top:10px; gap:8px; }
+    #menuTop .chip, #menuTop .btn { font-size:14px; min-height:0; height:34px; padding:0 8px; border-radius:10px; }
+    #menuTop .squadChip img { width:28px; height:28px; }
+    #menuTop .ic { font-size:17px; }
+    #menuTop .btn { width:36px; }
+    #launch { width:min(39vw,340px); margin:8vh 0 0 6vw; }
+    .logo { font-size:min(17vh,13vw); margin-bottom:4vh; }
+    #playBtn { min-height:13vh; font-size:7vh; border-radius:14px; }
+    #launch .btnRow { margin-top:10px; }
+    #launch .btnRow .btn, .modeSwitch button { min-height:0; height:10vh; font-size:15px; border-radius:11px; }
+    .modeSwitch { padding:2px; border-radius:15px; }
+    #modeInfo { min-height:8vh; font-size:11px; }
+    #launch .keys { display:none; }
+    .dailyBtn { font-size:15px; bottom:20px; padding:8px 11px; }
+  }
+  body.menu #game, body.menu #labels, body.menu #floats, body.menu #vignette, body.menu #hint,
+  body.menu #tut, body.menu #zoneBanner, body.menu #surgeBtn, body.menu #hudForm { display:none; }
+  #hudL, #hudR { top:calc(14px + env(safe-area-inset-top)); }
+  #hudL { left:16px; }
+  #hudR { right:16px; }
+  #hudArmy { background:linear-gradient(#338dfb,#1651c2); width:fit-content; min-width:76px; padding:3px 12px 5px;
+    justify-content:center; border-radius:14px; font-size:33px; text-shadow:0 2px #072453; border:2px solid #091739;
+    box-shadow:inset 0 2px #88d6ff, 0 3px #081439; }
+  #hudArmy::before { content:''; width:20px; height:21px; background:radial-gradient(ellipse 29% 28% at 50% 28%,white 96%,transparent),
+    radial-gradient(ellipse 50% 48% at 50% 103%,white 96%,transparent); }
+  #hudWeapon { border:0; padding:4px 8px; background:#0a1742; font-size:12px; border-radius:8px; }
+  #hudCoins { background:#091539ee; border:2px solid #ffffff66; padding:4px 10px; gap:7px; font-size:20px; }
+  #hudLevel { font-size:16px; top:calc(13px + env(safe-area-inset-top)); white-space:nowrap; }
+  #lvlBar { top:calc(36px + env(safe-area-inset-top)); height:10px; background:#121e40; }
+  #bossBar { top:calc(52px + env(safe-area-inset-top)); }
+  #bossBar.guarded #bossFill { background:#71deff; }
+  #bossBar.guarded b { color:#8befff; }
+  #pauseBtn { background:linear-gradient(#4064a1,#1b305e); border-color:#0b1238; color:white; top:calc(100px + env(safe-area-inset-top)); }
+  #hudForm,#surgeBtn { position:fixed; bottom:calc(18px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,#253c72ed,#0c1b46ed);
+    border:2px solid #7daaff; padding:8px 12px; color:white; border-radius:15px; box-shadow:0 4px #071338; }
+  #hudForm { left:16px; zoom:1; }
+  #hudForm .t { color:#b6d9ff; font-size:10px; line-height:1; }
+  #formLabel { font-size:17px; }
+  #formTrack { height:6px; width:92px; }
+  #surgeBtn { right:16px; z-index:7; font:400 18px var(--disp); min-height:60px; min-width:145px; touch-action:none; }
+  #surgeBtn .ic { color:#60eeff; margin-right:2px; }
+  #surgeBtn b { font:400 14px var(--disp); margin-left:8px; color:#9bf8ff; }
+  #surgeBtn .meter { display:block; background:#071435; padding:2px; border-radius:7px; margin-top:5px; }
+  #surgeMeter { display:block; height:8px; border-radius:5px; background:linear-gradient(#e5ffff,#16cfff 75%); }
+  #surgeBtn.ready { background:linear-gradient(#ffec6f,#ffb21a); border-color:#fff9ae; color:#142056;
+    box-shadow:0 4px #cb6b0f,0 0 20px #ffbe26a6; }
+  #surgeBtn.ready b,#surgeBtn.ready .ic { color:inherit; }
+  #surgeBtn.ready #surgeMeter { background:#fffbc0; }
+  .surging #game { outline:5px solid #75ffff; outline-offset:-5px; }
+  .surging #surgeBtn { border-color:#86feff; box-shadow:0 0 20px #51e9ff; }
+  .lb.squad { border-color:#0b1635; text-shadow:0 2px #061532; background:linear-gradient(#1460bb,#14275c);
+    box-shadow:inset 0 1px #7cbaff,0 3px #08123b; padding:2px 11px 4px; border-radius:12px; font-size:20px; }
+  .lb.squad span:not(:empty)::before { content:'→'; margin:0 6px; color:#e2f1ff; }
+  .lb.squad .gain { color:#76ffbd; }
+  .lb.squad .loss { color:#ff7777; }
+  .lb.squad .mystery { color:#eccaff; }
+  #tut { bottom:calc(14px + env(safe-area-inset-bottom)); width:300px; }
+  #tut .hand { font-size:36px; height:36px; }
+  #tut::before { top:27px; left:60px; right:60px; }
+  #tut b { font-size:15px; }
+  #hint { max-width:50vw; color:white; background:#0c1a40eb; border:1px solid #87bcff; }
+  #zoneBanner { font-size:clamp(21px,4vw,40px); max-width:94vw; white-space:normal; text-align:center; }
+  @media (max-width:700px) {
+    #hudL { left:9px; } #hudR { right:9px; }
+    #hudArmy { font-size:23px; min-width:58px; padding:4px 8px; }
+    #hudArmy::before { width:14px; height:16px; }
+    #hudCoins { font-size:16px; padding:4px 8px; }
+    #hudLevel { font-size:clamp(11px,3.3vw,15px); line-height:18px; }
+    #hudWeapon { font-size:10px; }
+    #hudDist { font-size:17px; }
+    #hudForm,#surgeBtn { padding:7px 9px; border-radius:13px; bottom:calc(11px + env(safe-area-inset-bottom)); }
+    #hudForm { left:10px; }
+    #surgeBtn { right:10px; min-width:114px; font-size:15px; min-height:56px; }
+    #surgeBtn b { font-size:12px; margin-left:4px; }
+    #tut { bottom:calc(75px + env(safe-area-inset-bottom)); }
+    #hint { max-width:72vw; width:max-content; top:calc(117px + env(safe-area-inset-top)); }
+    #zoneBanner { top:23%; width:86vw; }
+    #zoneBanner small { font-size:13px; }
+    .lb.squad { font-size:17px; padding:2px 8px 3px; }
+    #pauseBtn { top:calc(91px + env(safe-area-inset-top)); right:9px; }
+    #combo { top:calc(140px + env(safe-area-inset-top)); }
+    #overOverlay .btnRow button:not(.sq) { padding-inline:12px; font-size:16px; }
+  }
+  @media (max-width:359px) {
+    #menuTop .chip { padding:0 5px; font-size:11px; }
+    #menuTop { gap:4px; }
+    #menuTop .squadChip { font-size:0; gap:0; }
+    .dailyBtn { font-size:12px; }
+    #modeInfo { font-size:10px; }
+    #launch .btnRow .btn { font-size:15px; }
+  }
+  @media (orientation:landscape) and (max-height:480px) {
+    #hudForm { display:block; }
+    #hint { bottom:10px; top:auto; font-size:11px; }
+    #hudForm,#surgeBtn { bottom:10px; padding:6px; }
+    #surgeBtn { min-height:0; min-width:125px; font-size:15px; }
+    #hudArmy { font-size:23px; }
+    #hudDist { font-size:18px; }
+    #zoneBanner { top:31%; font-size:21px; }
+    #overOverlay .stats { margin-top:3px; }
+    #overOverlay .btnRow { margin-top:7px; }
+    #overOverlay .btnRow button { min-height:40px; padding-block:6px; }
+    #overOverlay .stars { font-size:21px; }
+    #overCause { margin-top:7px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .logo,.btn,.dailyBtn .ic,#tut .hand,#tut b,.lb,.badge,#zoneBanner,.skillCard,.stamp,#againBtn { animation:none !important; }
+  }
+  #zoneBanner small { max-width:80vw; }
+  @media (max-width:700px) {
+    #hudSkills { max-width:112px; flex-wrap:wrap; }
+    #zoneBanner small { font-size:12px; }
+    #rankLine { flex-wrap:wrap; justify-content:center; }
+  }
+  .skinCard:disabled { cursor:default; }
+  .skinCard:disabled span { font-size:11px; color:#ffdc41; background:#182049; }
+  #startOverlay { background-color:#0a1643; }
+  #pauseOverlay .sub { font-size:14px; color:#cae8ff; max-width:370px; margin-top:16px; }
+  @media (max-height:480px) {
+    #pauseOverlay .sub { font-size:12px; }
+    #overOverlay.finished .unlock { font-size:12px; margin-block:0; }
   }
 </style>
 </head>
@@ -454,24 +675,36 @@
 <div id="hint"></div>
 <div id="tut"></div>
 <div class="hud" id="hudForm"><div class="t">FORMATION</div><div id="formLabel">SQUARE</div><div id="formTrack"><div id="formFill"></div></div></div>
-<div id="formBtns">
-  <button type="button" id="btnCol">COLUMN</button>
-  <button type="button" id="btnWide">WIDE</button>
+<button type="button" id="surgeBtn" hidden>
+  <span>SURGE</span><b id="surgeStatus"></b>
+  <span class="meter"><i id="surgeMeter"></i></span>
+</button>
+<div class="overlay" id="startOverlay">
+  <header id="menuTop">
+    <div id="bestLine"></div>
+    <button class="btn cream sq" id="muteBtn" type="button" aria-label="Settings"></button>
+  </header>
+  <div id="launch">
+    <h1 class="logo" aria-label="Mob Run"><span data-word="MOB">MOB</span><span data-word="RUN">RUN</span></h1>
+    <button type="button" class="btn dailyBtn" id="dailyBtn"></button>
+    <div class="modeSwitch">
+      <button type="button" id="endlessBtn"></button>
+      <button type="button" id="rushBtn"></button>
+    </div>
+    <div id="modeInfo"></div>
+    <button type="button" class="btn big" id="playBtn">PLAY</button>
+    <div class="btnRow">
+      <button class="btn blue" id="shopBtn" type="button">ARMORY<span class="badge" id="shopBadge">!</span></button>
+      <button class="btn" id="missionsBtn" type="button"></button>
+    </div>
+    <div class="keys"></div>
+  </div>
 </div>
 
-<div class="overlay" id="startOverlay">
-  <div class="logo"><span>MOB</span><span>RUN</span></div>
-  <div class="ribbon">MORE OF US · FEWER OF THEM</div>
-  <div id="menuTop"><div id="bestLine"></div></div>
+<div class="overlay" id="missionOverlay" style="display:none">
   <div id="rankLine"></div>
-  <button type="button" class="btn gold dailyBtn" id="dailyBtn"></button>
   <div class="missions panel" id="menuMissions"></div>
-  <button type="button" class="btn big" id="playBtn">PLAY</button>
-  <div class="btnRow">
-    <button class="btn blue" id="shopBtn" type="button">ARMORY<span class="badge" id="shopBadge">!</span></button>
-    <button class="btn cream sq" id="muteBtn" type="button" aria-label="Sound"></button>
-  </div>
-  <div class="keys">arrows or WASD · M mute · skills every level</div>
+  <button class="btn cream" id="missionClose" type="button">BACK</button>
 </div>
 
 <div class="overlay" id="skillOverlay" style="display:none">
@@ -485,15 +718,16 @@
   <div id="overCause"></div>
   <div class="stats" id="overStats"></div>
   <button type="button" class="btn" id="quickBuy"></button>
-  <div class="missions panel" id="overMissions"></div>
   <div class="btnRow">
     <button type="button" class="btn gold" id="reviveBtn">REVIVE</button>
     <button type="button" class="btn" id="againBtn">RUN AGAIN</button>
   </div>
   <div class="btnRow">
+    <button class="btn cream sq" id="homeBtn" type="button" aria-label="Main menu"></button>
     <button class="btn blue" id="shopBtnOver" type="button">ARMORY<span class="badge" id="shopBadgeOver">!</span></button>
     <button class="btn cream sq" id="shareBtn" type="button" aria-label="Share"></button>
   </div>
+  <div class="missions panel" id="overMissions"></div>
   <div id="installCard" class="panel">
     <b>PUT MOB RUN ON YOUR HOME SCREEN</b>
     <p id="installHint">It opens full screen, like an app.</p>
@@ -507,10 +741,12 @@
 <div class="overlay" id="shopOverlay" style="display:none">
   <div class="head">ARMORY</div>
   <div id="shopCoins"></div>
-  <div class="shopHead">UPGRADES</div>
-  <div id="upGrid"></div>
-  <div class="shopHead">SQUAD COLORS</div>
-  <div id="shopGrid"></div>
+  <div id="shopItems">
+    <div class="shopHead">UPGRADES</div>
+    <div id="upGrid"></div>
+    <div class="shopHead">SQUAD COLORS</div>
+    <div id="shopGrid"></div>
+  </div>
   <button class="btn cream" id="shopClose" type="button">BACK</button>
 </div>
 
@@ -523,12 +759,27 @@
 
 <div class="overlay" id="pauseOverlay" style="display:none">
   <div class="head">PAUSED</div>
+  <div class="sub" id="surgeHelp"></div>
   <button type="button" class="btn big" id="resumeBtn" style="margin-top:22px">RESUME</button>
   <div class="btnRow" style="margin-top:14px">
     <button type="button" class="btn cream" id="pauseSet">SETTINGS</button>
     <button type="button" class="btn blue" id="pauseQuit">END RUN</button>
   </div>
 </div>
-<script type="module" src="game3d.js"></script>
+<script type="module">
+import { context } from './display.js';
+if (context) {
+  await import('./game3d.js');
+} else {
+  const id = /^(id|in)\b/i.test(navigator.language);
+  document.getElementById('modeInfo').textContent = id
+    ? 'WebGL 2 tidak tersedia. Kamu tetap bisa main versi klasik 2D.'
+    : 'WebGL 2 is unavailable. You can still play the classic 2D game.';
+  const play = document.getElementById('playBtn');
+  play.textContent = id ? 'MAIN KLASIK' : 'PLAY CLASSIC';
+  play.onclick = () => { location.href = './classic.html'; };
+  document.body.classList.replace('loading', 'classic');
+}
+</script>
 </body>
 </html>
