@@ -25,6 +25,7 @@ The runner checks both script exit codes and failure messages. A failed check ma
 | Script | What it checks |
 | --- | --- |
 | `rush.js` | Legacy saves, gate predictions, two-finger steering and Surge, all three bosses, skill choices, victory, NOVA, replay rewards and separate records |
+| `polish.js` | Guide, keyboard shortcuts, reduced motion, Armory tabs, coin feedback, pause progress, PNG export, narrow menus and Classic navigation |
 | `e2e.js` | Daily gift, armory purchase, touch steering, pause, death, results lockout, quick-buy, revive cost and grace, run again, save persistence |
 | `regress.js`, `regress3.js` | Bugs found in code reviews (boss contact damage, mission double pay, kill counts, history, language reload, geometry leaks, level-up beat after revive) |
 | `settings.js`, `rmotion.js` | Settings persist and reduced-motion devices start without screen shake |

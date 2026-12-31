@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
     const c = await caches.open(keys[0]);
     return { name: keys[0], urls: (await c.keys()).map(r => new URL(r.url).pathname) };
   });
-  for (const url of ['/index.html', '/game3d.js', '/display.js', '/classic.html', '/game.js', '/rush.webp', '/icons.js', '/vendor/three.module.min.js', '/fonts/LilitaOne.woff2', '/fonts/Nunito.woff2']) {
+  for (const url of ['/index.html', '/game3d.js', '/display.js', '/ui.css', '/panels.css', '/hud.css', '/scenery.js', '/scorecard.js', '/boss.webp', '/classic.html', '/game.js', '/rush.webp', '/icons.js', '/vendor/three.module.min.js', '/fonts/LilitaOne.woff2', '/fonts/Nunito.woff2']) {
     if (!cached.urls.includes(url)) throw new Error('Missing cached asset ' + url);
   }
   console.log('ok: cache', cached.name, cached.urls.join(' '));

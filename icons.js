@@ -57,3 +57,14 @@ export function drawIcon(g, name, x, y, size, fill, ink) {
   g.fill(p, 'evenodd');
   g.restore();
 }
+
+export const present = `<svg viewBox="0 0 64 64" class="present" aria-hidden="true">
+<path d="M7 26h50v29l-25 6-25-6z" fill="#c92760" stroke="#471641" stroke-width="3"/>
+<path d="M7 27l25 4v29L7 54z" fill="#ff4165"/><path d="M14 34v18l13 3" fill="none" stroke="#ff8783" stroke-width="3"/>
+<path d="M4 19l28-5 28 5v12l-28 5L4 31z" fill="#ff5974" stroke="#6f1742" stroke-width="3"/>
+<path d="M4 19l28 5 28-5-28-7z" fill="#ffabb1"/>
+<path d="M26 23l6 1 6-1v36l-6 2-6-2z" fill="#ffcf22"/>
+<path d="M26 23l6 1v37l-6-2z" fill="#ffe977"/>
+<path d="M32 18C8 21 10-6 25 7L32 18C42-4 60 13 32 18Z" fill="#f08410" stroke="#ffda26" stroke-width="6" stroke-linejoin="round"/>
+<path d="M15 8q5-6 11 0M41 6q5-2 7 2" fill="none" stroke="#fff4be" stroke-width="3" stroke-linecap="round"/>
+<circle cx="32" cy="17" r="6" fill="#fff289"/></svg>`;

@@ -1,10 +1,16 @@
-const CACHE = 'mobrun-v36';
+const CACHE = 'mobrun-v37';
 const PRECACHE = [
   './',
   './index.html',
   './game3d.js',
   './display.js',
   './rush.webp',
+  './boss.webp',
+  './ui.css',
+  './panels.css',
+  './hud.css',
+  './scenery.js',
+  './scorecard.js',
   './icons.js',
   './fonts/LilitaOne.woff2',
   './fonts/Nunito.woff2',
@@ -22,7 +28,7 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(caches.keys().then((keys) => Promise.all(
-    keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))
+    keys.filter((key) => key.startsWith('mobrun-') && key !== CACHE).map((key) => caches.delete(key))
   )).then(() => self.clients.claim()));
 });
 
@@ -30,7 +36,7 @@ function isShell(url) {
   if (url.origin !== self.location.origin) return false;
   const path = url.pathname;
   if (path.includes('/vendor/')) return false;
-  return path.endsWith('.js') || path.endsWith('.html') || path.endsWith('.webmanifest') || path.endsWith('/');
+  return path.endsWith('.css') || path.endsWith('.js') || path.endsWith('.html') || path.endsWith('.webmanifest') || path.endsWith('/');
 }
 
 async function matchLoose(req) {
@@ -46,7 +52,10 @@ function networkFirst(req) {
       if (hit) { done = true; resolve(hit); }
     }, 1200);
     fetch(req).then((res) => {
-      if (res && res.ok) caches.open(CACHE).then((cache) => cache.put(req, res.clone()));
+      if (res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
+      }
       if (done) return;
       done = true;
       clearTimeout(timer);
